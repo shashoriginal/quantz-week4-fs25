@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantZ Week 4: Algorithmic Trading & Market Microstructure | Fall 2025</title>
+    <link rel="stylesheet" href="week4-styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="QuantZ 4K.png" alt="QuantZ Logo" class="logo">
+            <div class="header-text">
+                <h1>QuantZ Fall 2025 - Week 4</h1>
+                <p class="subtitle">Algorithmic Trading & Market Microstructure</p>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#backtester">Strategy Backtester</a></li>
+                <li><a href="#execution">Execution & TCA</a></li>
+                <li><a href="#orderbook">Order Book Simulator</a></li>
+                <li><a href="#metrics">Performance Metrics</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="overview" class="section">
+            <h2>Week 4 Overview</h2>
+            <div class="welcome-grid">
+                <div class="welcome-card">
+                    <h3>Algorithmic Trading Foundations</h3>
+                    <ul>
+                        <li><strong>Strategies:</strong> Momentum, Mean Reversion, Pairs</li>
+                        <li><strong>Alpha:</strong> Microstructure signals (imbalance, spread, depth)</li>
+                        <li><strong>Backtesting:</strong> Event-driven, walk-forward, OOS</li>
+                    </ul>
+                </div>
+                <div class="welcome-card">
+                    <h3>Execution & Microstructure</h3>
+                    <ul>
+                        <li><strong>Costs:</strong> Spread, slippage, impact, fees</li>
+                        <li><strong>Algos:</strong> VWAP, TWAP, POV, Arrival</li>
+                        <li><strong>LOB:</strong> Queueing, priority, partial fills</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="formula-container">
+                <h3>Theoretical Pillars</h3>
+                <div class="math-formula" id="th-alpha"></div>
+                <p class="formula-explanation">Alpha decomposition: predictive signal strength versus noise and costs.</p>
+                <div class="math-formula" id="th-impact"></div>
+                <p class="formula-explanation">Simple temporary/permanent impact model linking size to price drift.</p>
+                <div class="math-formula" id="th-opt-exec"></div>
+                <p class="formula-explanation">Almgren–Chriss trade-off: impact versus risk across execution horizon.</p>
+            </div>
+        </section>
+
+        <section id="backtester" class="section">
+            <h2>Strategy Backtester</h2>
+            <div class="formula-container">
+                <h4>Momentum & Mean-Reversion Signals</h4>
+                <div class="math-formula" id="th-momo"></div>
+                <p class="formula-explanation">Momentum uses positive trend in returns; mean-reversion flips the sign.</p>
+                <div class="math-formula" id="th-sharpe"></div>
+                <p class="formula-explanation">Annualized Sharpe from mean and volatility of daily PnL.</p>
+            </div>
+            <div class="application-container">
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>Parameters</h4>
+                        <div class="control-group">
+                            <label for="bt-strategy">Strategy:</label>
+                            <select id="bt-strategy">
+                                <option value="momentum" selected>Momentum</option>
+                                <option value="mean-reversion">Mean Reversion</option>
+                                <option value="pairs">Pairs (toy)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="bt-lookback">Lookback (bars):</label>
+                            <input type="number" id="bt-lookback" value="20" step="1" min="2">
+                        </div>
+                        <div class="control-group">
+                            <label for="bt-transaction-cost">Transaction Cost (bps):</label>
+                            <input type="number" id="bt-transaction-cost" value="5" step="1" min="0">
+                        </div>
+                        <div class="control-group">
+                            <label for="bt-seed">Random Seed:</label>
+                            <input type="number" id="bt-seed" value="42" step="1">
+                        </div>
+                        <button id="bt-run">Run Backtest</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="bt-summary" class="result-card"></div>
+                        <div id="bt-equity-plot" class="plot-container"></div>
+                        <div id="bt-positions-plot" class="plot-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="execution" class="section">
+            <h2>Execution Algorithms & TCA</h2>
+            <div class="formula-container">
+                <h4>Execution Benchmarks</h4>
+                <div class="math-formula" id="th-bench"></div>
+                <p class="formula-explanation">Arrival price and VWAP benchmarks to measure implementation shortfall.</p>
+                <div class="math-formula" id="th-is"></div>
+                <p class="formula-explanation">Implementation Shortfall: total cost of execution relative to arrival.</p>
+            </div>
+            <div class="application-container">
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>Execution Parameters</h4>
+                        <div class="control-group">
+                            <label for="ex-order-size">Order Size:</label>
+                            <input type="number" id="ex-order-size" value="10000" step="100">
+                        </div>
+                        <div class="control-group">
+                            <label for="ex-algo">Algo:</label>
+                            <select id="ex-algo">
+                                <option value="vwap" selected>VWAP</option>
+                                <option value="twap">TWAP</option>
+                                <option value="pov">POV (20%)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="ex-intervals">Intervals:</label>
+                            <input type="number" id="ex-intervals" value="12" step="1" min="2">
+                        </div>
+                        <button id="ex-run">Simulate Execution</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="ex-summary" class="result-card"></div>
+                        <div id="ex-plot" class="plot-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="orderbook" class="section">
+            <h2>Order Book Simulator</h2>
+            <div class="formula-container">
+                <h4>Microstructure Quantities</h4>
+                <div class="math-formula" id="th-imbalance"></div>
+                <p class="formula-explanation">Order book imbalance indicates near-term pressure.</p>
+                <div class="math-formula" id="th-spread"></div>
+                <p class="formula-explanation">Quoted and realized spreads, adverse selection, and inventory effects.</p>
+            </div>
+            <div class="application-container">
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>LOB Controls</h4>
+                        <div class="control-group">
+                            <label for="lob-spread-bps">Initial Spread (bps):</label>
+                            <input type="number" id="lob-spread-bps" value="10" step="1" min="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="lob-volatility">Volatility:</label>
+                            <input type="range" id="lob-volatility" min="0.1" max="2" step="0.1" value="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="lob-order-type">Order Type:</label>
+                            <select id="lob-order-type">
+                                <option value="market" selected>Market</option>
+                                <option value="limit">Limit</option>
+                                <option value="ioc">IOC</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="lob-order-qty">Qty:</label>
+                            <input type="number" id="lob-order-qty" value="2000" step="100" min="100">
+                        </div>
+                        <button id="lob-simulate">Submit Order</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="lob-summary" class="result-card"></div>
+                        <div id="lob-plot" class="plot-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="metrics" class="section">
+            <h2>Performance Metrics</h2>
+            <div class="data-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="m-sharpe">--</div>
+                    <div class="metric-label">Sharpe</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="m-maxdd">--</div>
+                    <div class="metric-label">Max Drawdown</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="m-turnover">--</div>
+                    <div class="metric-label">Turnover</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="m-costs">--</div>
+                    <div class="metric-label">Costs (bps)</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="QuantZ 4K.png" alt="QuantZ Logo" class="footer-logo-img">
+                <p>QuantZ | Premier Quantitative Finance Club at Michigan State University</p>
+                <p class="week-info">Fall 2025 - Week 4: Algorithmic Trading & Market Microstructure</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="week4-script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Week 4 scaffold loaded');
+            if (typeof katex !== 'undefined') {
+                const render = (id, tex) => { const el = document.getElementById(id); if (el) katex.render(tex, el, { throwOnError: false, displayMode: true }); };
+                render('th-alpha', String.raw`\textbf{Alpha:}\quad \alpha_t = \mathbb{E}[r_{t+1} \,|\, \mathcal{F}_t] \;\approx\; \beta^\top x_t`);
+                render('th-impact', String.raw`\textbf{Impact:}\quad p_{t+1} - p_t = k_\mathrm{perm} q_t + k_\mathrm{temp} \sqrt{|q_t|} \, \mathrm{sign}(q_t) + \epsilon_t`);
+                render('th-opt-exec', String.raw`\textbf{Almgren\text{--}Chriss:}\quad \min_{\{q_t\}} \; \lambda \, \mathrm{Var}[\mathrm{PnL}] + \mathbb{E}[\mathrm{Impact\ Cost}]`);
+                render('th-momo', String.raw`\textbf{Momentum/Mean\text{-}Reversion:}\quad s_t = \mathrm{sign}\!\left(\frac{1}{k}\sum_{i=0}^{k-1} r_{t-i}\right),\quad s^{\mathrm{MR}}_t = -s_t`);
+                render('th-sharpe', String.raw`\textbf{Sharpe:}\quad \mathrm{SR} = \frac{\mu_{\Delta P}\, \sqrt{252}}{\sigma_{\Delta P}}`);
+                render('th-bench', String.raw`\textbf{VWAP:}\quad \mathrm{VWAP} = \frac{\sum_i p_i v_i}{\sum_i v_i},\qquad \textbf{Arrival:}\; p_0`);
+                render('th-is', String.raw`\textbf{Implementation\ Shortfall:}\quad \mathrm{IS} = \sum_i (p_i - p_0) \, q_i + \text{fees} + \text{rebates}`);
+                render('th-imbalance', String.raw`\textbf{Imbalance (top L levels):}\quad I = \frac{\sum_{\ell=1}^{L} \mathrm{BidSize}_\ell - \sum_{\ell=1}^{L} \mathrm{AskSize}_\ell}{\sum_{\ell=1}^{L} \mathrm{BidSize}_\ell + \sum_{\ell=1}^{L} \mathrm{AskSize}_\ell}`);
+                render('th-spread', String.raw`\textbf{Quoted vs Realized Spread:}\; S_q = a - b,\; S_r = 2(d - m),\; \text{with } d=\text{dealer price},\, m=\text{mid}`);
+            }
+        });
+    </script>
+</body>
+</html>
+
